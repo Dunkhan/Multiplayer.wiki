@@ -33,7 +33,8 @@ class MultiplayerSynchroniser : Thing
 ```
 
 Finding the object you need in the game from and id is different depending what you are looking for but the rimworld class Verse.Find is often helpful.
-Then we modify our original UI code to call this instead:
+
+Then we modify our original UI code to call this new sync function instead:
 
 ```
 public class Command_MyCommand : Command_Action
@@ -56,9 +57,10 @@ public class Command_MyCommand : Command_Action
 I always add a check to see if the multiplayer mod is installed. The searching from ids is often slow and running a bunch of extra multplayer code when it is not needed seems wrong. On the other hand if your multiplayer code is implemented correctly, it should work without the multiplayer mod so this is up to you.
 
 Once that is set up, we need to register the function to be synchronised. If your mod already uses Harmony, you will have a class where the Harmony instance is created. If not, you will need to get the dll from the Harmony github https://github.com/pardeike/Harmony/releases
+
 Guides on how to set up Harmony are available on the Harmony wiki on the same github project.
 
-Inside the class where harmony is instantiated
+Inside the class where harmony is instantiated we add something like the InitMultiplayer() function in the example below:
 
 ```
 public static class MyHarmonyStuff
@@ -74,20 +76,22 @@ public static class MyHarmonyStuff
 	
 	public static void InitMultiplayer()
 	{
-		var Multiplayer = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(assembly => assembly.GetName().Name == "Multiplayer");
+		var Multiplayer = AppDomain.CurrentDomain.GetAssemblies()
+			.SingleOrDefault(assembly => assembly.GetName().Name == "Multiplayer");
 		if (Multiplayer == null)
 		{
 			return;
 		}
-		
-		MultiplayerSynchroniser.IsActive = true;//This part is not necessary, but it makes it simple to check if multiplayer is installed
+		//This part is not necessary, but it makes it simple to check if multiplayer is installed
+		MultiplayerSynchroniser.IsActive = true;
 		
 		//Patch the Synchandler to add our patch function
 		MethodInfo original = AccessTools.Method("Multiplayer.Client.SyncHandlers:Init");
-		instance.Patch(original, new HarmonyMethod(SymbolExtensions.GetMethodInfo(() => PatchSyncDoSomething())));
+		instance.Patch(original, new HarmonyMethod(SymbolExtensions.GetMethodInfo( 
+			() => PatchMultiPlayerSyncMethod())));
 	}
 	
-	private static void PatchSyncDoSomething()
+	private static void PatchMultiPlayerSyncMethod()
 	{
 		//Call the register function with our sync function as an argument.
 		AccessTools.Method("Multiplayer.Client.SyncMethod:Register").Invoke(null, new object[] 
@@ -100,6 +104,8 @@ public static class MyHarmonyStuff
 }
 ```
 
-There are basically two stages. First you tell harmony to patch additional code into the init function of Multiplayer.Client.SyncHandlers. Into that you pass a function which calls the Register function, with our serialisable dummy function as the argument.
+There are basically two stages. First you tell harmony to patch additional code into the init function of Multiplayer.Client.SyncHandlers. Into that you pass a function which calls the Register function, with the serialisable dummy function as the argument.
+
+Once this is done the UI Element should be usable in multiplayer without causing a desync.
 
 Thanks to Dubwise of Dub's mods for putting in the hard work to figure this out.
