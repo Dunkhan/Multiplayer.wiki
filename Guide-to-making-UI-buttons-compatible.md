@@ -1,3 +1,5 @@
+Before implementing this, consider using https://github.com/Pecius/UnofficialMultiplayerAPI which makes most of this code unnecessary.
+
 Many of the compatibility issues mods have with Zetrith's multiplayer have to do with gizmos and other UI elements. 
 The following is a guide showing how you can make your UI elements work without causing desyncs in multiplayer.
 
