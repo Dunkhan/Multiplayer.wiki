@@ -1,10 +1,9 @@
-
 Many of the compatibility issues mods have with Zetrith's multiplayer have to do with gizmos and other UI elements. 
 The following is a guide showing how you can make your UI elements work without causing desyncs in multiplayer.
 
 Generally you will have some kind of event handling code in your UI element:
 
-`
+```
 public class Command_MyCommand : Command_Action
 {
 	Pawn myPawn;
@@ -13,7 +12,7 @@ public class Command_MyCommand : Command_Action
 		MyClass.DoSomething(myPawn);
 	}
 }
-`
+```
 
 What you need is for DoSomething() to happen on all clients simultaneously, when any client clicks the button. To do this we register a syncmethod.
 
@@ -21,7 +20,7 @@ To do this, create a dummy Thing with a static function that takes only serialis
 
 In the example above we want to pass a pawn, so we can use it's ThingID.
 
-`
+```
 class MultiplayerSynchroniser : Thing
 {
 	public static bool IsActive = false;
@@ -31,12 +30,12 @@ class MultiplayerSynchroniser : Thing
 		MyClass.DoSomething(foundPawn);
 	}
 }
-`
+```
 
 Finding the object you need in the game from and id is different depending what you are looking for but the rimworld class Verse.Find is often helpful.
 Then we modify our original UI code to call this instead:
 
-`
+```
 public class Command_MyCommand : Command_Action
 {
 	Pawn myPawn;
@@ -52,7 +51,7 @@ public class Command_MyCommand : Command_Action
 		}
 	}
 }
-`
+```
 
 I always add a check to see if the multiplayer mod is installed. The searching from ids is often slow and running a bunch of extra multplayer code when it is not needed seems wrong. On the other hand if your multiplayer code is implemented correctly, it should work without the multiplayer mod so this is up to you.
 
@@ -61,7 +60,7 @@ Guides on how to set up Harmony are available on the Harmony wiki on the same gi
 
 Inside the class where harmony is instantiated
 
-'
+```
 public static class MyHarmonyStuff
 {
 	public static void Initialise()
@@ -99,7 +98,7 @@ public static class MyHarmonyStuff
 		});
 	}
 }
-`
+```
 
 There are basically two stages. First you tell harmony to patch additional code into the init function of Multiplayer.Client.SyncHandlers. Into that you pass a function which calls the Register function, with our serialisable dummy function as the argument.
 
