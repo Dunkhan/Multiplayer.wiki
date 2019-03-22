@@ -8,6 +8,10 @@ Verse.Rand
 
 Verse.FloatRange.RandomInRange
 
+Verse.IntRange.RandomInRange
+
 UnityEngine.Random
 
-Verse.GenCollection.RandomElement
+Verse.GenCollection.RandomElement*
+
+CellFinder.Random*
